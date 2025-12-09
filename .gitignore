@@ -1,0 +1,24 @@
+# General
+.DS_Store
+.env
+
+# Node
+node_modules/
+npm-debug.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Database
+*.db
+*.sqlite
+
+# Media
+*.jpg
+*.png
+uploads/
