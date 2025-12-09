@@ -1,0 +1,5 @@
+python-socketio[client]
+requests
+opencv-python-headless
+numpy
+watchdog

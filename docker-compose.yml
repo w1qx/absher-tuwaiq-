@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: drone_db
+      MYSQL_USER: drone_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - drone-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DB_HOST=mysql
+      - DB_USER=drone_user
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=drone_db
+    depends_on:
+      - mysql
+    networks:
+      - drone-net
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+networks:
+  drone-net:
+
+volumes:
+  mysql_data:
