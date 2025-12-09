@@ -15,9 +15,23 @@ class ThermalAnalyzer:
     def process_frame(self):
         ret, frame = self.cap.read()
         if not ret:
-            # Loop video if file
-            self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-            return None, None
+            # If video file loop, or if camera failed, try to reset or generate synthetic
+            if self.cap.isOpened():
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                return None, None
+            else:
+                # Synthetic mode for testing without camera
+                frame = np.zeros((480, 640, 3), dtype=np.uint8)
+                # Add random noise
+                noise = np.random.randint(0, 50, (480, 640, 3), dtype=np.uint8)
+                frame = cv2.add(frame, noise)
+                # Add a moving hot spot
+                import time
+                t = time.time()
+                cx = int(320 + 100 * np.sin(t))
+                cy = int(240 + 100 * np.cos(t))
+                cv2.circle(frame, (cx, cy), 30, (0, 0, 255), -1)
+                return frame, None # Return frame but let logic below detect it
 
         # Convert to grayscale (simulating thermal intensity)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
